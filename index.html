@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eating Out</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN-TOKENS — globale Variablen
+   Schriftarten, Farben und Abstände hier zentral anpassen.
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --font-display:   Helvetica;
+  --font-body:      Helvetica;
+
+  --size-xs:    0.75rem;
+  --size-sm:    0.875rem;
+  --size-base:  1rem;
+  --size-md:    1.125rem;
+  --size-lg:    1.5rem;
+  --size-xl:    2rem;
+  --size-2xl:   3rem;
+  --size-3xl:   4.5rem;
+
+  --color-bg:      #ffffff;
+  --color-surface: #ffffff;
+  --color-text:    #000000;
+  --color-muted:   #000000;
+  --color-line:    #000000;
+  --color-accent:  #000000;
+
+  --header-height: 56px;
+  --space-article: 7rem;
+  --gutter:        clamp(1.25rem, 5vw, 3rem);
+}
+
+/* ── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html  { scroll-behavior: smooth; font-size: 16px; }
+body  { background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-weight: 300; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+
+/* ── Header ────────────────────────────────────────────────── */
+#site-header {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--header-height);
+  background: rgba(249,248,246,0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-line);
+}
+.header-inner { display: flex; align-items: center; height: 100%; gap: 2rem; padding: 0 var(--gutter); }
+.site-title   { font-family: var(--font-display); font-size: var(--size-md); font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+
+.nav-scroll { display: flex; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.nav-scroll::-webkit-scrollbar { display: none; }
+.nav-scroll a {
+  flex-shrink: 0; padding: 0 1.25rem; height: var(--header-height);
+  display: flex; align-items: center;
+  font-size: var(--size-sm); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--color-muted);
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-scroll a:hover, .nav-scroll a.active { color: var(--color-text); border-bottom-color: var(--color-accent); }
+
+/* ── Artikel-Container ─────────────────────────────────────── */
+#articles-container { padding-top: 5rem; padding-bottom: 8rem; }
+
+/* ── Artikel Basis ─────────────────────────────────────────── */
+.article {
+  --article-bg:           var(--color-surface);
+  --article-text:         var(--color-text);
+  --article-accent:       var(--color-accent);
+  --article-muted:        var(--color-muted);
+  --article-heading-font: var(--font-display);
+  --article-body-font:    var(--font-body);
+
+  background: var(--article-bg);
+  color: var(--article-text);
+  font-family: var(--article-body-font);
+  margin-bottom: var(--space-article);
+  scroll-margin-top: calc(var(--header-height) + 2rem);
+}
+.article-content { max-width: 680px; margin: 0 auto; padding: 12rem var(--gutter); }
+
+/* ── Hero ──────────────────────────────────────────────────── */
+.article-hero { width: 100%; aspect-ratio: 16/7; overflow: hidden; }
+.article-hero img, .article-hero video { width: 100%; height: 100%; object-fit: cover; }
+
+/* ═══════════════════════════════════════════════════════════════
+   BLOCK-TYPEN
+   ─────────────────────────────────────────────────────────────
+   .block-kicker         Kleiner Text über dem Titel
+   .block-headline       Großer Artikeltitel
+   .block-intro          Einleitungstext (größer)
+   .block-text           Normaler Absatz
+   .block-quote          Hervorgehobenes Zitat
+   .block-divider        Trennlinie
+   .block-caption        Bild- / Videounterschrift
+
+   .block-image-full     Bild — Rand-zu-Rand
+   .block-image-wide     Bild — breiter als Textspalte
+   .block-image-text     Bild — in der Textspalte
+
+   .block-video-full     Video — volle Breite
+   .block-video-inline   Video — in der Textspalte
+
+   .block-columns        Zwei-Spalten-Layout
+   .article-hero         Hero-Bild ganz oben im Artikel
+═══════════════════════════════════════════════════════════════ */
+
+.block-kicker {
+  font-size: var(--size-xs); font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--article-accent); margin-bottom: 0.75rem;
+}
+.block-headline {
+  font-family: var(--article-heading-font);
+  font-size: clamp(var(--size-xl), 5vw, var(--size-3xl));
+  font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1.5rem;
+}
+.block-headline em { font-style: italic; font-weight: 400; }
+.block-intro  { font-size: var(--size-md); font-weight: 400; line-height: 1.7; opacity: 0.85; margin-bottom: 2rem; }
+.block-text   { font-size: var(--size-base); line-height: 1.75; margin-bottom: 1.5rem; }
+.block-quote  {
+  font-family: var(--article-heading-font);
+  font-size: clamp(var(--size-lg), 3vw, var(--size-xl));
+  font-style: italic; font-weight: 400; line-height: 1.35;
+  color: var(--article-accent);
+  border-left: 3px solid var(--article-accent);
+  padding: 0.5rem 0 0.5rem 1.5rem; margin: 2.5rem 0;
+}
+.block-caption  { font-size: var(--size-xs); letter-spacing: 0.04em; color: var(--article-muted); margin-top: 0.5rem; padding: 0 var(--gutter); }
+.block-divider  { border: none; border-top: 1px solid var(--color-line); margin: 3rem auto; width: 120px; }
+
+/* Bilder */
+.block-image-full  { overflow: hidden; }
+.block-image-full img { width: 100%; height: auto; display: block; }
+.block-image-wide  { margin: 2rem calc(-1 * var(--gutter)); overflow: hidden; }
+.block-image-wide img { width: 100%; height: auto; display: block; }
+.block-image-text  { margin: 2rem 0; overflow: hidden; }
+.block-image-text img { width: 100%; height: auto; display: block; }
+
+/* Rand-zu-Rand aus Textspalte heraus */
+.article-content .block-image-full { margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); width: calc(100% + 2 * var(--gutter)); }
+@supports (width: 100dvw) {
+  .article-content .block-image-full {
+    --bleed: calc((100dvw - 680px) / 2 + var(--gutter));
+    margin-left: calc(-1 * var(--bleed)); margin-right: calc(-1 * var(--bleed)); width: 100dvw;
+  }
+}
+
+/* Videos */
+.block-video-full   { width: 100%; overflow: hidden; background: #000; }
+.block-video-inline { margin: 2rem 0; overflow: hidden; }
+.block-video-full .video-wrapper,
+.block-video-inline .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; }
+.block-video-full .video-wrapper video,
+.block-video-full .video-wrapper iframe,
+.block-video-inline .video-wrapper video,
+.block-video-inline .video-wrapper iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.block-video-full + .block-caption,
+.block-video-inline + .block-caption { margin-top: 0.5rem; }
+
+/* Spalten */
+.block-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0; }
+@media (max-width: 600px) { .block-columns { grid-template-columns: 1fr; } }
+
+/* Einblend-Animation */
+@media (prefers-reduced-motion: no-preference) {
+  .article { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+  .article.visible { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="header-inner">
+    <span class="site-title">Eating Out</span>
+    <nav class="nav-scroll" id="main-nav"></nav>
+  </div>
+</header>
+
+<main id="articles-container"></main>
+
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ARTIKEL
+   ─────────────────────────────────────────────────────────────
+   Jeden Artikel als Objekt im ARTICLES-Array eintragen.
+   Reihenfolge im Array = Reihenfolge auf der Seite.
+
+   Pflichtfelder:
+     id      → Anker-ID, erscheint in der Navigation
+     title   → Anzeigename im Header
+     render  → Funktion, die den HTML-Inhalt zurückgibt
+
+   Neuen Artikel hinzufügen:
+     1. Objekt ans Ende des Arrays kopieren und anpassen
+     2. Im style-Block Farben/Schriften für diesen Artikel setzen
+     3. Inhaltsblöcke (block-headline, block-text, …) befüllen
+
+   Bilder:  <img src="assets/images/dateiname.jpg" alt="…">
+   Videos:  <video src="assets/videos/dateiname.mp4" controls>
+   YouTube: <iframe src="https://www.youtube.com/embed/VIDEO_ID" …>
+═══════════════════════════════════════════════════════════════ */
+
+const ARTICLES = [
+
+
+  
+  
+  
+
+   {
+  id: 'Julia-Victoria Schröter',
+  title: 'PACKNIQUE//01',
+  render: () => `
+
+    <div style="
+      --article-bg:#000000;
+      --article-accent:#000000;
+    ">
+      <div class="article-content">
+
+        <p class="block-kicker">Julia-Victoria Schröter</p>
+
+        <h2 class="block-headline">PACKNIQUE//01</h2>
+
+        <p class="block-intro">
+          PACKNIQUE//01 ist ein tragbares Picknicksystem, das spontane Essmomente überall ermöglicht.
+          Die funktionale Slingbag aus robusten Materialien vereint Transport,
+          Organisation und Nutzung in einem modularen Design und schafft eine mobile
+          Essinfrastruktur für unterwegs.
+        </p>
+
+        </p>
+          <img src="assets/images/Bild1.JPG" alt="…">
+          </p>
+<p class="block-text">
+    </p>
+PACKNIQUE//01 ist ein tragbares Picknicksystem, das auf die veränderte Esskultur im öffentlichen Raum reagiert. Ausgangspunkt war die Beobachtung, dass Essen heute häufig unterwegs, spontan und ohne feste Infrastruktur stattfindet, während klassische Esssituationen zunehmend verschwinden, aber das Bedürfnis nach bewussten Momenten weiterhin besteht.
+        </p>
+<p class="block-text">
+</p>
+       <video src="assets/videos/Video1.mov" autoplay loop muted playsinline></video>
+        <p class="block-text">
+
+    </p>
+
+    </p>
+          
+
+Das Projekt übersetzt die Idee des Picknicks in ein mobiles System, das überall dort einen temporären Essplatz schafft, wo kurz innegehalten wird. PACKNIQUE//01 verbindet eine Slingbag mit einem modularen Aufbau und vereint Transport und Nutzung in einem Objekt.
+
+Gestalterisch orientiert sich das Produkt an Outdoor- und Utility-Designs, die für Funktionalität und Mobilität stehen. Diese werden durch eine urbane Farbwelt aus Rosa-, Silber- und Grautönen kontrastiert und in einen zeitgenössischen Kontext überführt, der zwischen Ausrüstung und Alltagsaccessoire liegt.
+
+    </p>
+    </p>
+    <img src="assets/images/Bild12.jpg" alt="...">
+
+    </p>
+    </p>
+
+Im Prozess entwickelte sich das Projekt von ersten Skizzen und Überlegungen zu mobilen Esssituationen hin zu einem funktionalen Prototypen. Der gesamte Entwurf wurde selbst genäht und aus robusten Outdoor-Materialien gefertigt, wodurch die Materialität und Funktion direkt im Prozess getestet und weiterentwickelt werden konnten.
+
+Das finale Ergebnis umfasst ein großes Hauptfach, eine abnehmbare Tasche als ausfaltbares Deckchen, variable Halterungen für Getränke oder Lebensmittel, Außenfächer für Snacks sowie einen herausnehmbaren Müllbeutel. PACKNIQUE//01 versteht sich als Erweiterung heutiger Esskultur und schafft eine flexible Infrastruktur für spontane Mahlzeiten im öffentlichen Raum.
+        </p>
+
+    <img src="assets/images/Prozess1.jpg" alt="...">
+
+    <img src="assets/images/Prozess2.jpg" alt="...">
+
+    <img src="assets/images/Bild5.jpeg" alt="...">
+
+      </div>
+    </div>
+
+  `
+},
+
+
+  
+
+  
+
+  /* ── WEITEREN ARTIKEL HINZUFÜGEN ────────────────────────────
+  {
+    id:    'neues-projekt',
+    title: 'Neues Projekt',
+    render: () => `
+
+      <div style="
+        --article-bg:     #000000;
+        --article-accent: #000000;
+      ">
+        <div class="article-content">
+
+          <p class="block-kicker">Kategorie · Jahr</p>
+          <h2 class="block-headline">Titel</h2>
+          <p class="block-intro">Einleitungstext</p>
+          <p class="block-text">Fließtext</p>
+
+        </div>
+      </div>
+
+    `
+  },
+  ─────────────────────────────────────────────────────────── */
+
+
+];
+
+
+/* ═══════════════════════════════════════════════════════════════
+   LOADER — nicht bearbeiten
+═══════════════════════════════════════════════════════════════ */
+(function () {
+  const container = document.getElementById('articles-container');
+  const nav       = document.getElementById('main-nav');
+
+  ARTICLES.forEach(a => {
+    const link = document.createElement('a');
+    link.href = `#${a.id}`;
+    link.textContent = a.title;
+    nav.appendChild(link);
+
+    const article = document.createElement('article');
+    article.className = 'article';
+    article.id        = a.id;
+    article.innerHTML = a.render();
+    container.appendChild(article);
+  });
+
+  const fadeObs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); fadeObs.unobserve(e.target); }
+    }),
+    { threshold: 0.06 }
+  );
+  document.querySelectorAll('.article').forEach(a => fadeObs.observe(a));
+
+  const navLinks = nav.querySelectorAll('a');
+  const activeObs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = nav.querySelector(`a[href="#${e.target.id}"]`);
+      if (active) {
+        active.classList.add('active');
+        active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      }
+    }),
+    { rootMargin: `-${getComputedStyle(document.documentElement).getPropertyValue('--header-height').trim() || '56px'} 0px -60% 0px` }
+  );
+  document.querySelectorAll('.article').forEach(a => activeObs.observe(a));
+})();
+</script>
+
+</body>
+</html>
